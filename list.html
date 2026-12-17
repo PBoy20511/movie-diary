@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121014">
+<title>2026 台灣上映片單</title>
+<style>
+  :root { --bg:#121014; --card:#1c191f; --line:#2e2a33; --text:#ece8e1; --muted:#9b948c; --accent:#e0a458; --good:#8fbf8f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    line-height:1.6; -webkit-text-size-adjust:100%; }
+  .wrap { max-width:720px; margin:0 auto; padding:24px 16px calc(48px + env(safe-area-inset-bottom)); }
+  a.back { color:var(--accent); text-decoration:none; font-size:14px; }
+  h1 { font-size:24px; margin:8px 0 2px; }
+  .note { color:var(--muted); font-size:12px; margin:0; }
+  .controls { position:sticky; top:0; background:var(--bg); padding:12px 0 8px; z-index:2; }
+  input, select { width:100%; padding:11px 13px; background:var(--card); border:1px solid var(--line);
+    border-radius:12px; color:var(--text); font-size:16px; outline:none; }
+  input:focus, select:focus { border-color:var(--accent); }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .chips { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .chip { padding:5px 12px; border-radius:99px; border:1px solid var(--line); background:var(--card);
+    color:var(--muted); font-size:13px; cursor:pointer; }
+  .chip.on { border-color:var(--accent); color:var(--accent); }
+  .count { color:var(--muted); font-size:13px; margin-top:8px; }
+  h2 { font-size:15px; color:var(--accent); margin:22px 0 6px; padding-bottom:4px; border-bottom:1px solid var(--line); }
+  ul { list-style:none; margin:0; padding:0; }
+  li { display:flex; align-items:baseline; gap:10px; padding:9px 2px; border-bottom:1px solid #1f1c22; }
+  .d { color:var(--muted); font-size:12px; width:38px; flex:none; font-variant-numeric:tabular-nums; }
+  .t { flex:1; }
+  .c { color:var(--muted); font-size:12px; flex:none; }
+  li.done .t { color:var(--good); }
+  li.done .t::after { content:" ✅ 已寫心得"; font-size:12px; }
+  .empty { color:var(--muted); text-align:center; padding:40px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← 回觀影紀錄</a>
+  <h1>📋 2026 台灣上映片單</h1>
+  <p class="note">來源：國家影視聽中心「全國電影票房統計」，資料至 2026/12/05；之後上映的片為手動補充。</p>
+  <div class="controls">
+    <input id="q" type="search" placeholder="搜尋片名…" autocomplete="off">
+    <div class="row2">
+      <select id="country"><option value="">全部國家</option></select>
+      <select id="sort">
+        <option value="date">依上映日（月份分組）</option>
+        <option value="gross">依票房（熱門在前）</option>
+      </select>
+    </div>
+    <div class="chips">
+      <span class="chip" id="onlyDone">只看已寫心得</span>
+      <span class="chip" id="onlyTodo">只看還沒寫</span>
+    </div>
+    <div class="count" id="count"></div>
+  </div>
+  <main id="list"></main>
+</div>
+<script src="movies.js"></script>
+<script src="films2026.js"></script>
+<script>
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const norm = s => String(s).replace(/[\s:：·・,，、!！?？'"「」《》()（）-]/g, "").toLowerCase();
+  const reviewed = new Set((window.MOVIES || []).map(m => norm(m.title)));
+  const films = window.FILMS_2026.map(([date, title, country, gross]) => ({ date, title, country, gross, done: reviewed.has(norm(title)) }));
+
+  const $ = id => document.getElementById(id);
+  const countries = [...new Set(films.map(f => f.country))].sort((a, b) =>
+    films.filter(f => f.country === b).length - films.filter(f => f.country === a).length);
+  $("country").insertAdjacentHTML("beforeend", countries.map(c => `<option>${esc(c)}</option>`).join(""));
+
+  let mode = "";
+  for (const [id, m] of [["onlyDone", "done"], ["onlyTodo", "todo"]]) {
+    $(id).onclick = () => { mode = mode === m ? "" : m; render(); };
+  }
+
+  function item(f, showMonth) {
+    const d = showMonth ? f.date.slice(5).replace("-", "/") : (f.date.length > 7 ? f.date.slice(8) + "日" : "—");
+    return `<li class="${f.done ? "done" : ""}"><span class="d">${esc(d)}</span><span class="t">${esc(f.title)}</span><span class="c">${esc(f.country)}</span></li>`;
+  }
+
+  function render() {
+    $("onlyDone").classList.toggle("on", mode === "done");
+    $("onlyTodo").classList.toggle("on", mode === "todo");
+    const term = norm($("q").value), c = $("country").value;
+    let items = films.filter(f =>
+      (!term || norm(f.title).includes(term)) && (!c || f.country === c) &&
+      (mode !== "done" || f.done) && (mode !== "todo" || !f.done));
+    $("count").textContent = `共 ${items.length} 部 · 已寫心得 ${films.filter(f => f.done).length} 部`;
+    if (!items.length) { $("list").innerHTML = `<div class="empty">找不到符合的電影</div>`; return; }
+    if ($("sort").value === "gross") {
+      items = [...items].sort((a, b) => b.gross - a.gross);
+      $("list").innerHTML = `<ul>${items.map(f => item(f, true)).join("")}</ul>`;
+      return;
+    }
+    const groups = {};
+    for (const f of items) (groups[f.date.slice(0, 7)] ||= []).push(f);
+    $("list").innerHTML = Object.keys(groups).sort().map(k =>
+      `<h2>${+k.slice(5)} 月（${groups[k].length} 部）</h2><ul>${groups[k].map(f => item(f, false)).join("")}</ul>`).join("");
+  }
+  ["q", "country", "sort"].forEach(id => $(id).addEventListener("input", render));
+  render();
+</script>
+</body>
+</html>

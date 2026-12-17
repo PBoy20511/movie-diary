@@ -63,6 +63,7 @@
   .pros h4 { color: var(--good); }
   .cons h4 { color: var(--bad); }
   @media (max-width: 480px) { .pc { grid-template-columns: 1fr; } }
+  .navlink { display: inline-block; margin-top: 10px; color: var(--accent); font-size: 14px; text-decoration: none; }
   .empty { color: var(--muted); text-align: center; padding: 40px 0; }
 </style>
 </head>
@@ -71,80 +72,14 @@
   <header>
     <h1>🎬 我的觀影紀錄</h1>
     <p>看過的電影，和當下的想法。</p>
+    <a class="navlink" href="list.html">📋 2026 台灣上映片單 →</a>
   </header>
   <input class="search" id="q" type="search" placeholder="搜尋片名、標籤或內容…" autocomplete="off">
   <div class="count" id="count"></div>
   <main id="list"></main>
 </div>
 
-<script>
-// 觀影紀錄資料：新增電影時，在陣列最前面加一筆即可（最新的放最上面）
-// 欄位說明：
-//   title       中文片名
-//   original    原文片名
-//   watched     觀看日期（YYYY-MM-DD，不確定日期可寫 YYYY-MM）
-//   verdict     一句話總結
-//   tags        標籤
-//   sections    評價段落：{ heading, text }
-//   pros / cons 優點、缺點（可省略）
-window.MOVIES = [
-  {
-    title: "復仇者聯盟：毀滅日",
-    original: "Avengers: Doomsday",
-    watched: "2026-12",
-    verdict: "最像漫畫的一部漫威電影——本來就沒期待它是「好電影」，所以反而看得很滿足。",
-    tags: ["漫威", "超級英雄", "粉絲向"],
-    sections: [
-      {
-        heading: "整體印象",
-        text: "這是我看過最「像漫畫」的一部漫威電影。整部片很像把遊戲過場動畫全部剪在一起、長達兩個半小時的集錦，也可以說是一部超大成本的 CW 超英電視劇大集結。網路上有人形容它「很像有人用 AI 做了兩個半小時的同人小說（fan fic）」，我非常認同。"
-      },
-      {
-        heading: "為什麼我反而沒有不滿足",
-        text: "因為我一開始就不覺得它會是一部「好電影」，期待值本來就不高，所以看完並沒有失落感。對比之下，《沙丘 3》明顯是一部更好的電影，但我看完反而有點不滿足——期待值決定了觀後感。"
-      },
-      {
-        heading: "很像 Doctor Who 的季終集",
-        text: "「地球相撞」的主題讓我想到 RTD（Russell T Davies）時代 Doctor Who 的季終集，整體劇情節奏也很像季終集兩集中的 Part 1：把局面鋪到最大、留下懸念。粉絲服務的部分，給人的感覺也跟 Disney+ 上第十五任博士（15th Doctor）時期的劇情很像。"
-      },
-      {
-        heading: "我其實喜歡這個方向",
-        text: "整體來說，我喜歡漫威更往「奇幻、漫畫」的方向走——那種很不寫實、有點小眾、很「怪」的奇幻感，有點像《航海王》真人影集給人的感覺。這部片有種「反正已經跌到谷底，乾脆放手一搏」的氣勢，直接照著漫畫拍出很荒謬的劇情，我反而覺得有趣。"
-      }
-    ],
-    pros: ["大膽擁抱漫畫式的荒謬與奇幻", "粉絲服務滿滿，大集結的爽感", "季終集式的大格局鋪陳"],
-    cons: ["結構像過場動畫拼貼，敘事鬆散", "很難稱得上是一部「好電影」"]
-  },
-  {
-    title: "沙丘：第三部",
-    original: "Dune: Part Three",
-    watched: "2026-12",
-    verdict: "美學與音樂依舊頂尖，但故事格局縮小、情感力道不足，像是系列的番外篇。",
-    tags: ["科幻", "史詩", "續集"],
-    ranking: "系列排名：第二集 ＞ 第一集 ＞ 第三集",
-    sections: [
-      {
-        heading: "故事格局明顯變小",
-        text: "第三集聚焦在一場針對保羅的暗殺行動，時間跨度不超過一天。比起前兩集那種宗教、政治、救世主狂熱交織的宏大主題，這集的規模小了非常多，看起來很像系列的番外篇。"
-      },
-      {
-        heading: "情感核心沒有打動我",
-        text: "電影的重點似乎放在保羅被預言所困——因為預見了未來，而不敢和強尼（Chani）擁有美好的人生。這個主題本身很有潛力，但我覺得情感表達得不夠強烈，最後保羅與強尼之間的感情也沒有成功讓我動容。"
-      },
-      {
-        heading: "角色：水準之上，但還沒愛上",
-        text: "其他角色，例如保羅的妹妹和變臉者，都演得很好，是水準之上的詮釋。只是第一次觀影時，還沒有讓我完全愛上這些角色的感覺。"
-      },
-      {
-        heading: "美學與音樂依舊頂尖",
-        text: "視覺美學和配樂仍然是頂級水準。開場約 15 分鐘的大戰是全片最大的高光，但之後的劇情和第一、二集相比就略顯失色。"
-      }
-    ],
-    pros: ["視覺美學與配樂依舊頂尖", "開場 15 分鐘大戰震撼", "配角演出紮實"],
-    cons: ["故事格局縮小，像番外篇", "保羅與強尼的感情線不夠動人", "開場之後的劇情後繼無力"]
-  }
-];
-</script>
+<script src="movies.js"></script>
 <script>
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const list = document.getElementById("list");
