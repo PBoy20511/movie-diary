@@ -48,6 +48,7 @@
   .original { color: var(--muted); font-size: 14px; }
   .verdict { margin: 10px 0 0; padding-left: 12px; border-left: 3px solid var(--accent); font-size: 15px; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .status { font-size: 12px; padding: 1px 8px; border-radius: 6px; border: 1px solid var(--bad); color: var(--bad); }
   .tag { font-size: 12px; padding: 2px 10px; border-radius: 99px; background: #2a2530; color: var(--muted); }
   .toggle { color: var(--accent); font-size: 13px; margin-top: 12px; }
   .movie[open] .toggle::after { content: "收合 ▲"; }
@@ -98,7 +99,7 @@
     return `
       <details class="movie">
         <summary>
-          <div class="meta"><span>觀看：${esc(m.watched)}</span></div>
+          <div class="meta"><span>${m.released ? "上映：" + esc(m.released) : ""}${m.watched ? "　觀看：" + esc(m.watched) : ""}</span>${m.status ? `<span class="status">${esc(m.status)}</span>` : ""}</div>
           <div class="title">${esc(m.title)}</div>
           <div class="original">${esc(m.original)}</div>
           <p class="verdict">${esc(m.verdict)}</p>
@@ -115,7 +116,8 @@
 
   function render() {
     const term = q.value.trim().toLowerCase();
-    const items = (window.MOVIES || []).filter(m => !term || JSON.stringify(m).toLowerCase().includes(term));
+    const items = (window.MOVIES || []).filter(m => !term || JSON.stringify(m).toLowerCase().includes(term))
+      .sort((a, b) => String(b.released || b.watched || "").localeCompare(String(a.released || a.watched || "")));
     list.innerHTML = items.length ? items.map(card).join("") : `<div class="empty">找不到符合的電影</div>`;
     count.textContent = `共 ${items.length} 部`;
   }
